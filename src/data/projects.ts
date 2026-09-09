@@ -1,5 +1,42 @@
 export const projects = [
   {
+    id: "raja-rani",
+    title: "Raja Rani",
+    category: "Mobile • Flutter Game",
+    year: "2026",
+    status: "Live",
+    description:
+      "A nostalgic multiplayer paper-and-pencil party game app built with Flutter. Inspired by the traditional family function game 'Raja Rani (Kandupudi?)', this mobile app brings the handwritten notebook chit experience to digital screens with custom paper-tear mechanics, secret role distribution (Raja 5000 pts, Rani, Mantri, Police, Thief), room-code multiplayer lobbies, and real-time interactive rounds.",
+    tech: [
+      "Flutter",
+      "Dart",
+      "Firebase",
+      "Notebook & Hand-drawn UI Design",
+      "Provider State Management",
+      "Android & iOS",
+    ],
+    features: [
+      "Nostalgic Notebook Sheet UI & Paper Animations",
+      "Room Code Multiplayer (Host & Join Game)",
+      "Secret Paper Chit Distribution & Role Reveal Modal",
+      "Dev Test Mode with Multi-Player Active Switching",
+      "Customizable Number of Notebook Rounds (1 - 10)",
+      "Real-time Scoring & Point Distribution System",
+      "6-Player Interactive Family Lobby",
+      "Tactile Paper-Tear & Sound Effects",
+    ],
+    link: "https://github.com/Ranjithbabu0912/raja_rani",
+    github: "https://github.com/Ranjithbabu0912/raja_rani",
+    image: "/projects/rajaRani.png",
+    screenshots: [
+      "/projects/raja-rani/screen-1.png",
+      "/projects/raja-rani/screen-2.png",
+      "/projects/raja-rani/screen-3.png",
+      "/projects/raja-rani/screen-4.png",
+    ],
+    color: "from-amber-500/20 to-rose-500/20",
+  },
+  {
     id: "arun-editz",
     title: "Arun Editz",
     category: "Frontend • Portfolio",
