@@ -1,7 +1,7 @@
 export const projects = [
   {
     id: "alive-ar",
-    title: "Alive AR (WebAR Video Experiences)",
+    title: "Alive AR",
     category: "WebAR • Full-Stack",
     year: "2026",
     status: "Live",
