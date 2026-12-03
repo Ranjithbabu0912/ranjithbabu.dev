@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AnimatePresence } from "framer-motion";
 import Preloader from "@/components/ui/Preloader";
 import Hero from "@/components/sections/Hero";
 import Navbar from "@/components/layout/Navbar";
@@ -11,10 +10,12 @@ import Projects from "@/components/sections/Projects";
 import Contact from "@/components/sections/Contact";
 
 export default function Home() {
-  const [loading, setLoading] = useState(true);
+  const [pageLoaded, setPageLoaded] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [showPreloader, setShowPreloader] = useState(true);
 
   useEffect(() => {
-    if (loading) {
+    if (!revealed) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
     } else {
@@ -23,36 +24,55 @@ export default function Home() {
 
       // Force Lenis/ScrollTrigger to recalculate dimensions
       setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new Event("resize"));
       }, 100);
     }
-  }, [loading]);
-
+  }, [revealed]);
 
   useEffect(() => {
-    if (!loading) return;
+    let cancelled = false;
 
-    Promise.all([
-      document.fonts.ready,
-      ...Array.from(document.images).map(
-        (img) =>
-          img.complete ||
-          new Promise((res) => {
-            img.onload = res;
-            img.onerror = res;
-          })
-      ),
-    ]).then(() => setLoading(false));
+    const waitForWindowLoad =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            window.addEventListener("load", () => resolve(), { once: true });
+          });
+
+    const waitForImages = Promise.all(
+      Array.from(document.images)
+        .filter((img) => img.loading !== "lazy")
+        .map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                img.addEventListener("load", () => resolve(), { once: true });
+                img.addEventListener("error", () => resolve(), { once: true });
+              })
+        )
+    );
+
+    Promise.all([document.fonts.ready, waitForImages, waitForWindowLoad]).then(
+      () => {
+        if (!cancelled) setPageLoaded(true);
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
 
   return (
     <main className="min-h-screen bg-background text-foreground relative overflow-x-hidden">
-
       {/* Preloader */}
-      <AnimatePresence mode="wait">
-        {loading && <Preloader onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
+      {showPreloader && (
+        <Preloader
+          isPageLoaded={pageLoaded}
+          onReveal={() => setRevealed(true)}
+          onComplete={() => setShowPreloader(false)}
+        />
+      )}
 
       {/* Background */}
       <div className="fixed inset-0 z-0 opacity-20 pointer-events-none">
@@ -72,17 +92,31 @@ export default function Home() {
       {/* Content */}
       <div className="relative z-10">
         <div
-          className={`transition-opacity duration-700 ${loading ? "opacity-0 pointer-events-none" : "opacity-100"
-            }`}
+          className={revealed ? "opacity-100" : "opacity-0 pointer-events-none"}
+          style={{
+            transitionProperty: "opacity",
+            transitionDuration: "1200ms",
+            transitionTimingFunction: "ease",
+          }}
         >
           <Navbar />
+        </div>
+        <div
+          className={revealed ? "opacity-100" : "opacity-0 pointer-events-none"}
+          style={{
+            transform: revealed ? "scale(1)" : "scale(1.06)",
+            transformOrigin: "50% 50vh",
+            transitionProperty: "opacity, transform",
+            transitionDuration: "1200ms, 1500ms",
+            transitionTimingFunction: "ease, cubic-bezier(0.2, 0.7, 0.2, 1)",
+          }}
+        >
           <Hero />
           <About />
           <Skills />
           <Projects />
           <Contact />
         </div>
-
       </div>
 
       <style jsx>{`
